@@ -36,7 +36,7 @@ int main(){
             }
             args[i] = NULL;
             if (args[0] == NULL){
-                printf("%s: Not a valid command", args[0]);
+                printf("%s: Not a valid command\n", args[0]);
                 continue;
             }
 
