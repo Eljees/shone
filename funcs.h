@@ -10,6 +10,7 @@
 #include <signal.h>
 
 extern volatile sig_atomic_t isOn;
+extern bool isBackground;
 extern void onSignalReceived(int signum);
 int main();
 int startup(void);
