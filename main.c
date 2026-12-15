@@ -1,4 +1,5 @@
 #include "funcs.h"
+#include <string.h>
 
 #define MAX_LINE 80 /* The maximum length command */
 
@@ -15,39 +16,67 @@ int main(){
             char cwd[1024];
             getcwd(cwd, sizeof(cwd));
 
-            printf("%s on Shell01s> ", cwd);
+            printf("%s on Shell01> ", cwd);
 
             if (getline(&str, &len, stdin) == -1){
                 printf("Error");
                 free(str);
                 return -1;
             }
-            char *cmd;
-            str[strcspn(str, "\n")] = '\0';
-            cmd = strtok(str, " \t");
-            char *arg = strtok(NULL, " \t");
 
-            if (cmd == NULL){
+            char *args[MAX_LINE/2+1];
+            int i = 0;
+            str[strcspn(str, "\n")] = '\0';
+            char *token = strtok(str, " \t");
+            
+            while (token != NULL && i < MAX_LINE/2){
+                args[i] = token;
+                i++;
+                token = strtok(NULL, " \t");
+            }
+            args[i] = NULL;
+            if (args[0] == NULL){
+                printf("%s: Not a valid command", args[0]);
                 continue;
             }
 
-            if (strcmp(cmd, "sayhi") == 0){
+            if (strcmp(args[0], "sayhi") == 0){
                 printf("hii\n");
             }
 
-            else if(strcmp(cmd, "cd") == 0){
-                if (arg == NULL){
+            else if(strcmp(args[0], "cd") == 0){
+                if (args[1] == NULL){
                     chdir(getenv("HOME"));
                 }
                 else{
-                    if (chdir(arg) == -1){
+                    if (chdir(args[1]) == -1){
                         printf("Path not traceable\n");
                     }
                 }
             }
 
-            else if(strcmp(cmd, "exit") == 0){
+            else if(strcmp(args[0], "exit") == 0){
                 raise(SIGTERM);
+            }
+
+            else{
+                pid_t pid = fork();
+
+                if (pid < 0){
+                    perror("fork");
+                }
+
+                else if (pid == 0){
+                execvp(args[0], args);
+                perror(args[0]);
+                _exit(1);
+                }
+
+                else{
+                    int status;
+                    waitpid(pid, &status, 0);
+                }
+
             }
         }
         free(str);

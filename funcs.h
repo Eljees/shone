@@ -13,8 +13,5 @@ extern volatile sig_atomic_t isOn;
 extern void onSignalReceived(int signum);
 int main();
 int startup(void);
-int initProcess(void);
-int modifyProcess(void);
-int shutDown(void);
 
 #endif
