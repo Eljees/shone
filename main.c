@@ -39,9 +39,7 @@ int main(){
                 continue;
             }
 
-            if (strcmp(args[0], "sayhi") == 0){
-                printf("hii\n");
-            }
+            if (strcmp(args[0], "sayhi") == 0) printf("hii\n");
 
             else if(strcmp(args[0], "cd") == 0){
                 if (args[1] == NULL){
@@ -54,9 +52,7 @@ int main(){
                 }
             }
 
-            else if(strcmp(args[0], "exit") == 0){
-                raise(SIGTERM);
-            }
+            else if(strcmp(args[0], "exit") == 0) raise(SIGTERM);
 
             else{
                 pid_t pid = fork();

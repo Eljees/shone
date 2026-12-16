@@ -3,12 +3,8 @@
 volatile sig_atomic_t isOn = false;
 
 void onSignalReceived(int signum){
-    if (signum == SIGCONT){
-        isOn = 1;
-    }
-    else if (signum == SIGTERM){
-        isOn = 0;
-    }
+    if (signum == SIGCONT) isOn = 1;
+    else if (signum == SIGTERM) isOn = 0;
 }
 
 int startup(){
