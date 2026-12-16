@@ -35,20 +35,15 @@ int main(){
                 token = strtok(NULL, " \t");
             }
             args[i] = NULL;
-            if (args[0] == NULL){
-                continue;
-            }
+            if (args[0] == NULL) continue;
 
             if (strcmp(args[0], "sayhi") == 0) printf("hii\n");
 
             else if(strcmp(args[0], "cd") == 0){
-                if (args[1] == NULL){
-                    chdir(getenv("HOME"));
-                }
+                if (args[1] == NULL) chdir(getenv("HOME"));
+                
                 else{
-                    if (chdir(args[1]) == -1){
-                        printf("Path not traceable\n");
-                    }
+                    if (chdir(args[1]) == -1) printf("Path not traceable\n");
                 }
             }
 
@@ -57,9 +52,7 @@ int main(){
             else{
                 pid_t pid = fork();
 
-                if (pid < 0){
-                    perror("fork");
-                }
+                if (pid < 0) perror("fork");
 
                 else if (pid == 0){
                 execvp(args[0], args);
