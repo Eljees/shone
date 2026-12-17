@@ -1,3 +1,18 @@
+ /*
+ =================================================================================================
+ 
+ Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0")
+ Except for certain parties as explicitly mentioned, anyone is legally permitted 
+ to copy, modify, merge, publish, distribute, sublicense, 
+ and/or sell copies of this software and its source code
+ This does not apply to any and all parties (unless explicitly exempted) that use scrapers/automated
+ tools or any other methods to find code and use it to train/fine-tune/etc. AI models.
+ This does NOT apply to GitHub Inc.
+ For further information, see LICENSE.md (AKA LICENSE)
+
+ ==================================================================================================
+ */
+
 #include "funcs.h"
 #include <string.h>
 
@@ -34,6 +49,7 @@ int main(){
                 i++;
                 token = strtok(NULL, " \t");
             }
+            
             args[i] = NULL;
             if (args[0] == NULL) continue;
 
@@ -55,9 +71,9 @@ int main(){
                 if (pid < 0) perror("fork");
 
                 else if (pid == 0){
-                execvp(args[0], args);
-                perror(args[0]);
-                _exit(1);
+                    execvp(args[0], args);
+                    perror(args[0]);
+                    _exit(1);
                 }
 
                 else{
@@ -71,6 +87,3 @@ int main(){
         return 0;
     }
 }
-
-
-
