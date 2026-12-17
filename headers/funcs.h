@@ -1,5 +1,6 @@
 #ifndef funcs
 #define funcs
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +9,8 @@
 #include <sys/wait.h>
 #include <stdbool.h>
 #include <signal.h>
+
+#define BLACK   "\033[30m"
 #define RED     "\033[31m"
 #define GREEN   "\033[32m"
 #define YELLOW  "\033[33m"
