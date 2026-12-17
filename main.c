@@ -7,7 +7,7 @@ to copy, modify, merge, publish, distribute, sublicense,
 and/or sell copies of this software and its source code (including funcs.c,
 main.c and funcs.h) This does not apply to any and all parties (unless
 explicitly exempted) that use scrapers/automated tools or any other methods to
-find code and use it to train/fine-tune/etc. AI models. This does NOT apply to
+find code and use it to train/fine-tune/etc.., AI models. This does NOT apply to
 GitHub Inc. For further information, see LICENSE.md (AKA LICENSE)
 
 ==================================================================================================
@@ -17,16 +17,15 @@ GitHub Inc. For further information, see LICENSE.md (AKA LICENSE)
 #include <string.h>
 #include <unistd.h>
 
-#define MAX_LINE 80 /* The maximum length command */
+#define MAX_LINE 80 
 
 int main() {
 	if (startup() != 0) {
 		printf("An error occurred");
 		return 1;
 	} else {
-		char *str = NULL; // init char
-		size_t len = 0;	  // tells getline to allocate mem buffer because nothing
-						  // is there rn
+		char *str = NULL; 
+		size_t len = 0;	  
 
 		while (isOn) {
 			char cwd[1024];
