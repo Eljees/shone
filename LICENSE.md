@@ -1,4 +1,4 @@
-Copyright (c) 2026 Navigator000 
+Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0")
 1. General Permission (No Attribution Required)
 
 Except as restricted in Section 2 below, any person or entity is granted a free, irrevocable, worldwide, non-exclusive license to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of this software and its source code ("Software"), for any purpose, without any requirement to provide attribution or credit to the author.
