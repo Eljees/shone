@@ -4,7 +4,7 @@
  Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0")
  Except for certain parties as explicitly mentioned, anyone is legally permitted 
  to copy, modify, merge, publish, distribute, sublicense, 
- and/or sell copies of this software and its source code
+ and/or sell copies of this software and its source code (including funcs.c, main.c and funcs.h)
  This does not apply to any and all parties (unless explicitly exempted) that use scrapers/automated
  tools or any other methods to find code and use it to train/fine-tune/etc. AI models.
  This does NOT apply to GitHub Inc.
