@@ -1,4 +1,6 @@
 *.txt
 *.out
 main
-
+.clang-format
+.vscode
+build/
