@@ -34,7 +34,7 @@ int main(){
             printf("%s on Shell01> ", cwd);
 
             if (getline(&str, &len, stdin) == -1){
-                printf("Error");
+                printf(RED "Error\n" RESET);
                 free(str);
                 return -1;
             }
@@ -49,17 +49,17 @@ int main(){
                 i++;
                 token = strtok(NULL, " \t");
             }
-            
+
             args[i] = NULL;
+
             if (args[0] == NULL) continue;
 
-            if (strcmp(args[0], "sayhi") == 0) printf("hii\n");
+            if (strcmp(args[0], "sayhi") == 0) printf(BLUE "hii\n" RESET);
 
             else if(strcmp(args[0], "cd") == 0){
                 if (args[1] == NULL) chdir(getenv("HOME"));
-                
                 else{
-                    if (chdir(args[1]) == -1) printf("Path not traceable\n");
+                    if (chdir(args[1]) == -1) printf(RED "Path not traceable\n" RESET);
                 }
             }
 

@@ -9,11 +9,11 @@ void onSignalReceived(int signum){
 
 int startup(){
     if (signal(SIGCONT, onSignalReceived) == SIG_ERR){
-        printf("An error occurred");
+        printf(RED "An error occurred" RESET);
         return -1;
     }
     if (signal(SIGTERM, onSignalReceived) == SIG_ERR){
-        printf("Could not register SIGTERM");
+        printf(RED "Could not register SIGTERM" RESET);
         return -1;
     }
     raise(SIGCONT);
