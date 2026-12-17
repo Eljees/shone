@@ -15,6 +15,7 @@ GitHub Inc. For further information, see LICENSE.md (AKA LICENSE)
 
 #include "funcs.h"
 #include <string.h>
+#include <unistd.h>
 
 #define MAX_LINE 80 /* The maximum length command */
 
@@ -25,7 +26,7 @@ int main() {
 	} else {
 		char *str = NULL; // init char
 		size_t len = 0;	  // tells getline to allocate mem buffer because nothing
-        // is there rn
+						  // is there rn
 
 		while (isOn) {
 			char cwd[1024];
@@ -42,12 +43,12 @@ int main() {
 			char *args[MAX_LINE / 2 + 1];
 			int i = 0;
 			str[strcspn(str, "\n")] = '\0';
-			char *token = strtok(str, " \t");
+			char *token = strtok(str, " \t\"");
 
 			while (token != NULL && i < MAX_LINE / 2) {
 				args[i] = token;
 				i++;
-				token = strtok(NULL, " \t");
+				token = strtok(NULL, " \t\"");
 			}
 
 			args[i] = NULL;
@@ -75,6 +76,8 @@ int main() {
 				for (int j = 0; args[j] != NULL; j++) {
 					if (strcmp(args[j], "|") == 0) {
 						pipe_pos = j;
+						args[j] = NULL;
+						break;
 					}
 				}
 
@@ -93,6 +96,48 @@ int main() {
 					else {
 						int status;
 						waitpid(pid, &status, 0);
+					}
+				}
+
+				else {
+					char **cmd1 = args;
+					char **cmd2 = &args[pipe_pos + 1];
+					if (cmd1[0] == NULL || cmd2[0] == NULL) {
+						printf(RED "Syntax Error" RESET);
+						continue;
+					}
+					int fd[2];
+					if (pipe(fd) == -1) {
+						perror("Pipe");
+						continue;
+					} else {
+						pid_t pid1 = fork();
+						if (pid1 < 0)
+							perror("fork");
+						else if (pid1 == 0) {
+							dup2(fd[1], STDOUT_FILENO);
+							close(fd[0]);
+							close(fd[1]);
+							execvp(cmd1[0], cmd1);
+							perror(cmd1[0]);
+							_exit(1);
+						}
+						pid_t pid2 = fork();
+
+						if (pid2 < 0) {
+							perror("fork");
+						} else if (pid2 == 0) {
+							dup2(fd[0], STDIN_FILENO);
+							close(fd[0]);
+							close(fd[1]);
+							execvp(cmd2[0], cmd2);
+							perror(cmd2[0]);
+							_exit(1);
+						}
+						close(fd[0]);
+						close(fd[1]);
+						waitpid(pid1, NULL, 0);
+						waitpid(pid2, NULL, 0);
 					}
 				}
 			}
