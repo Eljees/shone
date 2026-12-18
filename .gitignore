@@ -4,3 +4,6 @@ main
 .clang-format
 .vscode
 build/
+release/
+*.exe
+*.gz
