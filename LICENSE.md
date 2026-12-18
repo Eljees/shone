@@ -1,19 +1,23 @@
-Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0") identified via GitHub handle "Navigator000" (https://github.com/Navigator000) and contactable at geonavigatorgd@gmail.com, hereby referred to as "the author".
+Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0") identified via GitHub handle "Navigator000" (https://github.com/Navigator000) and contactable at geonavigatorgd@gmail.com, hereby referred to as "the author", "THE AUTHOR", "AUTHOR", "author"
 
-1. General Permission (No Attribution Required)
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted, subject to the following
+condition:
 
-Except as restricted in Section 2 below, any person or entity is granted a free, irrevocable, worldwide, non-exclusive license to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of this software and its source code ("Software"), for any purpose, without any requirement to provide attribution or credit to the author.
+1. The software shall not be used, directly or indirectly, for any purpose
+   related to artificial intelligence training, machine learning, or the
+   creation of datasets intended for use in artificial intelligence or
+   machine learning applications, including but not limited to code generation,
+   text generation, tokenization, natural language processing,
+   data mining and predictive analytics. This condition must be retained in all copies or substantial portions of the software and any derivative works.
 
-2. Artificial Intelligence & Model Training Prohibition
+Any violation of this condition shall be considered a breach of this
+License and will result in the termination of the rights granted herein.
 
-No rights or permissions under this License are granted to:
-(a) Any party that uses, scrapes, ingests, or processes the Software, in whole or in part, to train, fine-tune, validate, test, or improve any artificial intelligence, machine learning model, neural network, or large language model (LLM); or
-(b) Any entity whose primary business includes developing or training foundation artificial intelligence models (including, without limitation, OpenAI, Anthropic, and similar organizations).
-
-3. Platform Hosting Exception (GitHub)
-
-Notwithstanding Section 2, GitHub, Inc. is expressly permitted to exercise the rights granted under its standard Terms of Service solely to host, index, scan, and operate its platform features for this repository. This exception applies exclusively to GitHub, Inc. and does not extend to third-party scrapers, external datasets, or other AI companies accessing the Software through GitHub.
-
-4. No Warranty
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
+WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
+FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
+DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. 
