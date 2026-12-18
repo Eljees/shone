@@ -18,7 +18,6 @@ GitHub Inc. For further information, see LICENSE.md (AKA LICENSE)
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include "funcs.c"
 
 int main() {
 	if (startup() != 0) {

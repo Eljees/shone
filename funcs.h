@@ -19,8 +19,8 @@
 #define BLUE    "\033[34m"
 #define RESET   "\033[0m"
 
-
-
+#define MAX_HISTORY 100
+#define MAX_LINE 1024
 
 void disableRaw();
 

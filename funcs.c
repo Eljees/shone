@@ -2,8 +2,7 @@
 #include <stdio.h>
 #include <termios.h>
 
-#define MAX_HISTORY 100
-#define MAX_LINE 1024
+
 char *history[MAX_HISTORY];
 int history_count = 0;
 struct termios orig_termios;
