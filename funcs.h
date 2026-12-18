@@ -9,6 +9,8 @@
 #include <sys/wait.h>
 #include <stdbool.h>
 #include <signal.h>
+#include <sys/ioctl.h>
+#include <termios.h>
 
 #define BLACK   "\033[30m"
 #define RED     "\033[31m"
@@ -17,8 +19,20 @@
 #define BLUE    "\033[34m"
 #define RESET   "\033[0m"
 
+
+
+
+void disableRaw();
+
+void enableRaw();
+void addHist(const char *cmd);
+
+void refLine(const char *prompt, const char *buf, int cursor); 
+char *readCL(const char *prompt);
+void printCentered(const char *color, const char *text);
 extern volatile sig_atomic_t isOn;
 extern bool isBackground;
+const char* getOS();
 extern void onSignalReceived(int signum);
 int main();
 int startup(void);

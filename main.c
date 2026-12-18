@@ -14,28 +14,28 @@ GitHub Inc. For further information, see LICENSE.md (AKA LICENSE)
 */
 
 #include "funcs.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
-#define MAX_LINE 80 
+#include "funcs.c"
 
 int main() {
 	if (startup() != 0) {
 		printf("An error occurred");
 		return 1;
-	} else {
-		char *str = NULL; 
-		size_t len = 0;	  
-
+	}
+	else {
 		while (isOn) {
 			char cwd[1024];
 			getcwd(cwd, sizeof(cwd));
 
-			printf("%s on Shell01> ", cwd);
+			char prompt[1100];
+			snprintf(prompt, sizeof(prompt), "%s on Shell01> ", cwd);
 
-			if (getline(&str, &len, stdin) == -1) {
+			char *str = readCL(prompt);
+			if (str == NULL) {
 				printf(RED "Error\n" RESET);
-				free(str);
 				return -1;
 			}
 
@@ -52,8 +52,10 @@ int main() {
 
 			args[i] = NULL;
 
-			if (args[0] == NULL)
+			if (args[0] == NULL) {
+				free(str);
 				continue;
+			}
 
 			if (strcmp(args[0], "sayhi") == 0)
 				printf(BLUE "hii\n" RESET);
@@ -102,14 +104,17 @@ int main() {
 					char **cmd1 = args;
 					char **cmd2 = &args[pipe_pos + 1];
 					if (cmd1[0] == NULL || cmd2[0] == NULL) {
-						printf(RED "Syntax Error" RESET);
+						printf(RED "Syntax Error\n" RESET);
+						free(str);
 						continue;
 					}
 					int fd[2];
 					if (pipe(fd) == -1) {
 						perror("Pipe");
+						free(str);
 						continue;
-					} else {
+					}
+					else {
 						pid_t pid1 = fork();
 						if (pid1 < 0)
 							perror("fork");
@@ -125,7 +130,8 @@ int main() {
 
 						if (pid2 < 0) {
 							perror("fork");
-						} else if (pid2 == 0) {
+						}
+						else if (pid2 == 0) {
 							dup2(fd[0], STDIN_FILENO);
 							close(fd[0]);
 							close(fd[1]);
@@ -140,8 +146,8 @@ int main() {
 					}
 				}
 			}
+			free(str);
 		}
-		free(str);
 		return 0;
 	}
 }
