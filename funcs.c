@@ -152,7 +152,7 @@ void onSignalReceived(int signum) {
 		isOn = 0;
 }
 
-int startup() {
+int startup(void) {
 	printf("\033[H\033[2J");
 	fflush(stdout);
 	printCentered(YELLOW, getOS());
