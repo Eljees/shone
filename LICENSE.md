@@ -1,4 +1,4 @@
-Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0") identified via GitHub handle "Navigator000" (https://github.com/Navigator000) and contactable at geonavigatorgd@gmail.com.
+Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0") identified via GitHub handle "Navigator000" (https://github.com/Navigator000) and contactable at geonavigatorgd@gmail.com, hereby referred to as "the author".
 
 1. General Permission (No Attribution Required)
 
