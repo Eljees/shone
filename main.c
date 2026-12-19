@@ -144,8 +144,7 @@ int execute_command(char **args) {
 			}
 		}
 
-		makeFiles(files, file_count, flags, output);
-		return 0;
+		return makeFiles(files, file_count, flags, output);
 	}
 	else if (strcmp(args[0], "exit") == 0) {
 		raise(SIGTERM);
