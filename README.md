@@ -15,6 +15,10 @@ An output:
 
 **plsmake [file1] [file2] ... [fileN] with [predef_flag] as [nameOfBin]**: Creates a small quick Makefile in about 15 seconds. Provided you do not add the extra keywords, plsmake is file. with and as have default text.
 
+You can also use: **plsmake [file1] [file2] ... [fileN] as [nameofBin] with [predef_flag]** if you like this order
+
+Tip: run **plsmake [file1] [file2] ... [fileN] as [nameofBin] with [predef_flag]** && **make** so that you get an instant binary done for you
+
 **exit**: exits the program
 
 All other commands are completely managed by the Unix system it is built on. (Here, Arch).
