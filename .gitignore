@@ -7,5 +7,4 @@ build/
 release/
 *.exe
 *.gz
-Makefile
 shone
