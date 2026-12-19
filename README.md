@@ -1,4 +1,4 @@
-### ======shone======
+## ======shone======
 
 A free, open source, minimalist shell with piping and built in commands (alongside customized ones!) with arrow navigation.
 
