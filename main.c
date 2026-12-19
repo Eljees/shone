@@ -74,7 +74,7 @@ int main() {
 					printf("fast:		gcc -O2\n");
 					printf("fastdebug:	gcc -O2 -g\n");
 					printf("release:	gcc -O3 -DNDEBUG\n");
-					printf("Syntax: plsmake" YELLOW " [file1.c], [file2.c], ..., [fileN.c]" GREEN " with" YELLOW " <flag>" GREEN " as" YELLOW " <name of compiled bin>\n" RESET);
+					printf("Syntax: plsmake" YELLOW " [file1.c] [file2.c] ... [fileN.c]" GREEN " with" YELLOW " <flag>" GREEN " as" YELLOW " <name of compiled bin>\n" RESET);
 					free(str);
 					continue;
 				}
