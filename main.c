@@ -10,6 +10,8 @@ attribution. For more details, see LICENSE.md or LICENSE
 
 #include "funcs.h"
 
+volatile sig_atomic_t child_running = 0;
+
 int execute_command(char **args) {
 	if (args[0] == NULL)
 		return 0;
@@ -156,6 +158,8 @@ int execute_command(char **args) {
 		}
 
 		if (pipe_pos == -1) {
+
+			child_running = 1;  // here
 			pid_t pid = fork();
 
 			if (pid < 0) {
@@ -187,6 +191,8 @@ int execute_command(char **args) {
 				perror("Pipe");
 				return 1;
 			}
+
+			child_running = 1; // here
 			pid_t pid1 = fork();
 			if (pid1 < 0) {
 				perror("fork");
@@ -200,6 +206,8 @@ int execute_command(char **args) {
 				perror(cmd1[0]);
 				_exit(1);
 			}
+
+			child_running = 1;
 			pid_t pid2 = fork();
 			if (pid2 < 0) {
 				perror("fork");
@@ -224,8 +232,40 @@ int execute_command(char **args) {
 		}
 	}
 }
+int shell_prompt()
+{
+	char cwd[1024];
+	getcwd(cwd, sizeof(cwd));
+
+	char prompt[1100];
+	snprintf(prompt, sizeof(prompt), "%s on shone> ", cwd);
+
+	write(1, prompt, sizeof(prompt));
+	return 0;
+}
+
+void	handler(int sig)
+{
+	(void)sig;
+	if (!child_running)
+	{
+		write(1., "^C\n", 3);
+		//write(1., "\n", 1);
+		shell_prompt();
+	}
+	if (child_running)
+	{
+		write (1, "\n", 1);
+	}
+	return;
+}
+
+
 
 int main() {
+	
+	signal(SIGINT, handler);
+
 	if (startup() != 0) {
 		printf("An error occurred");
 		return 1;
@@ -273,6 +313,8 @@ int main() {
 					}
 					args[j] = NULL;
 					int status = execute_command(current_cmd);
+						
+					child_running = 0;
 					if (status != 0) {
 						current_cmd = NULL; // Stop chain if command failed
 						break;
@@ -283,8 +325,9 @@ int main() {
 
 			if (!syntax_error && current_cmd != NULL) {
 				execute_command(current_cmd);
+				child_running = 0;
 			}
-
+			
 			free(str);
 		}
 		return 0;
