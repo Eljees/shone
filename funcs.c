@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <termios.h>
 
-
 char *history[MAX_HISTORY];
 int history_count = 0;
 struct termios orig_termios;
@@ -156,7 +155,7 @@ int startup(void) {
 	printf("\033[H\033[2J");
 	fflush(stdout);
 	printCentered(YELLOW, getOS());
-	printCentered(BLUE, "Welcome to Shell01!");
+	printCentered(BLUE, "Welcome to shone!");
 
 	if (signal(SIGCONT, onSignalReceived) == SIG_ERR) {
 		printf(RED "An error occurred" RESET);
@@ -169,3 +168,42 @@ int startup(void) {
 	raise(SIGCONT);
 	return 0;
 }
+
+int makeFiles(char *files[], int file_count, char *flags, char *output) {
+	FILE *fp;
+	fp = fopen("Makefile", "w");
+	if (fp == NULL) {
+		printf("Makefile writing failed");
+		return 1;
+	}
+	fprintf(fp, "CC = gcc\n");
+	fprintf(fp, "CFLAGS = %s\n", flags);
+	fprintf(fp, "TARGET = %s\n", output);
+	fprintf(fp, "SRC =");
+	for (int j = 0; j < file_count; j++) {
+		fprintf(fp, " %s", files[j]);
+	}
+	fprintf(fp, "\n\n");
+	fprintf(fp, "all: $(TARGET)\n\n");
+	fprintf(fp, "$(TARGET): $(SRC)\n");
+	fprintf(fp, "\t$(CC) $(CFLAGS) $(SRC) -o $(TARGET)\n\n");
+	fprintf(fp, "clean:\n");
+	fprintf(fp, "\trm -f $(TARGET)\n");
+	fclose(fp);
+	return 0;
+}
+
+/*
+CC = gcc
+CFLAGS = -Wall -Wextra -g -fsanitize=address
+TARGET = [TARGET]
+SRC = main.c funcs.c
+
+all: $(TARGET)
+
+$(TARGET): $(SRC)
+	$(CC) $(CFLAGS) $(SRC) -o $(TARGET)
+
+clean:
+	rm -f $(TARGET)
+*/

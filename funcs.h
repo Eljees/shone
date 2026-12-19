@@ -10,7 +10,6 @@
 #include <stdbool.h>
 #include <signal.h>
 #include <sys/ioctl.h>
-#include <termios.h>
 
 #define BLACK   "\033[30m"
 #define RED     "\033[31m"
@@ -21,6 +20,11 @@
 
 #define MAX_HISTORY 100
 #define MAX_LINE 1024
+
+extern char *files;
+extern int file_count;
+extern char *flags;
+extern char *output;
 
 void disableRaw();
 void enableRaw();
@@ -34,5 +38,6 @@ const char* getOS();
 extern void onSignalReceived(int signum);
 int main();
 int startup(void);
-int mkmake(char *flags);
+int makeFiles(char *files[], int file_count, char *flags, char *output);
+
 #endif

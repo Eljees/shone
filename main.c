@@ -30,7 +30,7 @@ int main() {
 			getcwd(cwd, sizeof(cwd));
 
 			char prompt[1100];
-			snprintf(prompt, sizeof(prompt), "%s on Shell01> ", cwd);
+			snprintf(prompt, sizeof(prompt), "%s on shone> ", cwd);
 
 			char *str = readCL(prompt);
 			if (str == NULL) {
@@ -67,29 +67,124 @@ int main() {
 						printf(RED "Path not traceable\n" RESET);
 				}
 			}
-			else if (strcmp(args[0], "plsmake") == 0){
-				if (args[1] != NULL && strcmp(args[1], "flagch") == 0){
+			else if (strcmp(args[0], "plsmake") == 0) {
+				if (args[1] != NULL && strcmp(args[1], "flagch") == 0) {
 					printf("predefined flags:\n");
 					printf("safe:		gcc -Wall -Wextra -g -fsanitize=address\n");
 					printf("fast:		gcc -O2\n");
 					printf("fastdebug:	gcc -O2 -g\n");
-					printf("release:		gcc -O3 -DNDEBUG\n");
+					printf("release:	gcc -O3 -DNDEBUG\n");
+					printf("Syntax: plsmake" YELLOW " [file1.c], [file2.c], ..., [fileN.c]" GREEN " with" YELLOW " <flag>" GREEN " as" YELLOW " <name of compiled bin>\n" RESET);
+					free(str);
 					continue;
 				}
-				
+
 				// variables for arguments inside the first part: [args1]....[argsn]
 				char *files[128];
 				int file_count = 0;
 				char *flags = "-Wall -Wextra -g -fsanitize=address";
 				char *output = "main";
-				
-				
+				i = 1;
+				while (args[i] != NULL && strcmp(args[i], "with") != 0 && strcmp(args[i], "as") != 0) {
+					if (file_count < 128) {
+						files[file_count] = args[i];
+						file_count++;
+					}
+					i++;
+				}
+				if (file_count == 0) {
+					printf(RED"No files added\n" RESET);
+					free(str);
+					continue;
+				}
+
+				if (args[i] != NULL && strcmp(args[i], "with") == 0) {
+					i++;
+					if (args[i] == NULL) {
+						printf(RED"No flag provided (hint: use flagch to see usable flags)\n"RESET);
+						free(str);
+						continue;
+					}
+					if (strcmp(args[i], "safe") == 0) {
+						flags = "-Wall -Wextra -g -fsanitize=address";
+					}
+					else if (strcmp(args[i], "fast") == 0) {
+						flags = "-O2";
+					}
+					else if (strcmp(args[i], "fastdebug") == 0) {
+						flags = "-O2 -g";
+					}
+					else if (strcmp(args[i], "release") == 0) {
+						flags = "-O3 -DNDEBUG";
+					}
+					else {
+						printf(RED"Invalid flag. (hint: use flagch to see usable flags)\n" RESET);
+						free(str);
+						continue;
+					}
+					i++;
+				}
+				if (args[i] != NULL && strcmp(args[i], "with") == 0) {
+					printf(RED"Cannot pair flags. Provide a single valid flag. (hint: use flagch to see usable flags)\n"RESET);
+					free(str);
+					continue;
+				}
+				else if (args[i] != NULL && strcmp(args[i], "as") != 0) {
+					printf(RED "Invalid word after flag."RESET" (expected 'as')\n");
+					free(str);
+					continue;
+				}
+				if (args[i] != NULL && strcmp(args[i], "as") == 0) {
+					i++;
+					if (args[i] == NULL) {
+						printf(RED "Error:"RESET" No filename provided\n");
+						free(str);
+						continue;
+					}
+					output = args[i];
+					i++;
+				}
+				if (args[i] != NULL) {
+					if (strcmp(args[i], "with") == 0 || strcmp(args[i], "as") == 0) {
+						printf(RED "Error: Invalid placement or duplicate '%s' after output target.\n" RESET, args[i]);
+						free(str);
+						continue;
+					}
+
+					printf(YELLOW "warning:" RESET " ignoring everything after %s. Do you want to continue? [y/n]\n", output);
+					char *choice = readCL("> ");
+
+					if (choice == NULL) {
+						printf("Writing to makefile...");
+					}
+					else {
+						choice[strcspn(choice, "\n")] = '\0';
+
+						if (strcmp(choice, "y") == 0 || (strcmp(choice, "Y")) == 0) {
+							printf("Writing to makefile...\n");
+							free(choice);
+						}
+						else if (strcmp(choice, "n") == 0 || strcmp(choice, "N") == 0) {
+							printf("Restarting...\n");
+							free(str);
+							free(choice);
+							continue;
+						}
+						else {
+							printf("Invalid choice\n");
+							free(str);
+							free(choice);
+							continue;
+						}
+					}
+				}
+
+				makeFiles(files, file_count, flags, output);
 			}
 
 			else if (strcmp(args[0], "exit") == 0)
 				raise(SIGTERM);
 
-				
 			else {
 				int pipe_pos = -1;
 				for (int j = 0; args[j] != NULL; j++) {
