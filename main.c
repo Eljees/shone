@@ -159,7 +159,7 @@ int execute_command(char **args) {
 
 		if (pipe_pos == -1) {
 
-			child_running = 1;  // here
+			//child_running = 1;  // here
 			pid_t pid = fork();
 
 			if (pid < 0) {
@@ -192,7 +192,7 @@ int execute_command(char **args) {
 				return 1;
 			}
 
-			child_running = 1; // here
+			//child_running = 1; // here
 			pid_t pid1 = fork();
 			if (pid1 < 0) {
 				perror("fork");
@@ -207,7 +207,7 @@ int execute_command(char **args) {
 				_exit(1);
 			}
 
-			child_running = 1;
+			//child_running = 1;
 			pid_t pid2 = fork();
 			if (pid2 < 0) {
 				perror("fork");
@@ -312,6 +312,7 @@ int main() {
 						break;
 					}
 					args[j] = NULL;
+					child_running = 1;
 					int status = execute_command(current_cmd);
 						
 					child_running = 0;
@@ -323,7 +324,8 @@ int main() {
 				}
 			}
 
-			if (!syntax_error && current_cmd != NULL) {
+			if (!syntax_error && current_cmd != NULL) {	
+				child_running = 1;
 				execute_command(current_cmd);
 				child_running = 0;
 			}
