@@ -1,5 +1,4 @@
 #include "funcs.h"
-#include <stdio.h>
 #include <termios.h>
 
 char *history[MAX_HISTORY];

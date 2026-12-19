@@ -14,11 +14,6 @@ GitHub Inc. For further information, see LICENSE.md (AKA LICENSE)
 */
 
 #include "funcs.h"
-#include <stdbool.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
 
 int execute_command(char **args) {
 	if (args[0] == NULL)
