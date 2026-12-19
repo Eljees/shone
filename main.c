@@ -67,10 +67,29 @@ int main() {
 						printf(RED "Path not traceable\n" RESET);
 				}
 			}
+			else if (strcmp(args[0], "plsmake") == 0){
+				if (args[1] != NULL && strcmp(args[1], "flagch") == 0){
+					printf("predefined flags:\n");
+					printf("safe:		gcc -Wall -Wextra -g -fsanitize=address\n");
+					printf("fast:		gcc -O2\n");
+					printf("fastdebug:	gcc -O2 -g\n");
+					printf("release:		gcc -O3 -DNDEBUG\n");
+					continue;
+				}
+				
+				// variables for arguments inside the first part: [args1]....[argsn]
+				char *files[128];
+				int file_count = 0;
+				char *flags = "-Wall -Wextra -g -fsanitize=address";
+				char *output = "main";
+				
+				
+			}
 
 			else if (strcmp(args[0], "exit") == 0)
 				raise(SIGTERM);
 
+				
 			else {
 				int pipe_pos = -1;
 				for (int j = 0; args[j] != NULL; j++) {

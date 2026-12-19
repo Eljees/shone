@@ -23,10 +23,8 @@
 #define MAX_LINE 1024
 
 void disableRaw();
-
 void enableRaw();
 void addHist(const char *cmd);
-
 void refLine(const char *prompt, const char *buf, int cursor); 
 char *readCL(const char *prompt);
 void printCentered(const char *color, const char *text);
@@ -36,5 +34,5 @@ const char* getOS();
 extern void onSignalReceived(int signum);
 int main();
 int startup(void);
-
+int mkmake(char *flags);
 #endif
