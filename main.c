@@ -3,10 +3,15 @@
 
 Copyright (c) 2026 Navigator000 (AKA "Navigator0", "navigator0")
 This program is licensed under the MIT License. You may distribute and edit this code with
-attribution. For more details, see LICENSE.md or LICENSE
+attribution. For more details, see LICENSE.
 
-==================================================================================================
+Credits to contributors:
+- nafia1337
+- maxlongartist
+
+=================================================================================================
 */
+
 
 #include "funcs.h"
 #include <fcntl.h>
