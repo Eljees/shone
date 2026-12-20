@@ -58,4 +58,5 @@ shone is intentionally kept modular and readable so anyone can jump in and add f
 Contributors
 
 • @maxlongartist — File redirection (<, >, >>)
+
 • @nafia1337 — SIGINT (Ctrl+C) signal handling
