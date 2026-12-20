@@ -1,33 +1,15 @@
-#include "funcs.h"
+#include "shone.h"
 #include <termios.h>
 
-char *history[MAX_HISTORY];
-int history_count = 0;
-struct termios orig_termios;
-volatile sig_atomic_t isOn = false;
+static char *history[MAX_HISTORY];
+static int history_count = 0;
+static struct termios orig_termios;
 
-const char *getOS() {
-#if defined(_WIN32) || defined(_WIN64)
-	return "Windows";
-#elif defined(__APPLE__) && defined(__MACH__)
-	return "macOS";
-#elif defined(__ANDROID__)
-	return "Android"; // Check before __linux__ since Android defines both
-#elif defined(__linux__)
-	return "Linux";
-#elif defined(__FreeBSD__)
-	return "FreeBSD";
-#elif defined(__unix__)
-	return "Unix";
-#else
-	return "Unknown OS";
-#endif
-}
-void disableRaw() {
+void disableRaw(void) {
 	tcsetattr(STDIN_FILENO, TCSAFLUSH, &orig_termios);
 }
 
-void enableRaw() {
+void enableRaw(void) {
 	tcgetattr(STDIN_FILENO, &orig_termios);
 	atexit(disableRaw);
 	struct termios raw = orig_termios;
@@ -133,76 +115,3 @@ char *readCL(const char *prompt) {
 	addHist(buf);
 	return buf;
 }
-
-void printCentered(const char *color, const char *text) {
-	struct winsize w;
-	ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
-	int pad = (w.ws_col - strlen(text)) / 2;
-	if (pad < 0)
-		pad = 0;
-	printf("%*s%s%s\n" RESET, pad, "", color, text);
-}
-
-void onSignalReceived(int signum) {
-	if (signum == SIGCONT)
-		isOn = 1;
-	else if (signum == SIGTERM)
-		isOn = 0;
-}
-
-int startup(void) {
-	printf("\033[H\033[2J");
-	fflush(stdout);
-	printCentered(YELLOW, getOS());
-	printCentered(BLUE, "Welcome to shone!");
-
-	if (signal(SIGCONT, onSignalReceived) == SIG_ERR) {
-		printf(RED "An error occurred" RESET);
-		return -1;
-	}
-	if (signal(SIGTERM, onSignalReceived) == SIG_ERR) {
-		printf(RED "Could not register SIGTERM" RESET);
-		return -1;
-	}
-	raise(SIGCONT);
-	return 0;
-}
-
-int makeFiles(char *files[], int file_count, char *flags, char *output) {
-	FILE *fp;
-	fp = fopen("Makefile", "w");
-	if (fp == NULL) {
-		printf("Makefile writing failed");
-		return 1;
-	}
-	fprintf(fp, "CC = gcc\n");
-	fprintf(fp, "CFLAGS = %s\n", flags);
-	fprintf(fp, "TARGET = %s\n", output);
-	fprintf(fp, "SRC =");
-	for (int j = 0; j < file_count; j++) {
-		fprintf(fp, " %s", files[j]);
-	}
-	fprintf(fp, "\n\n");
-	fprintf(fp, "all: $(TARGET)\n\n");
-	fprintf(fp, "$(TARGET): $(SRC)\n");
-	fprintf(fp, "\t$(CC) $(CFLAGS) $(SRC) -o $(TARGET)\n\n");
-	fprintf(fp, "clean:\n");
-	fprintf(fp, "\trm -f $(TARGET)\n");
-	fclose(fp);
-	return 0;
-}
-
-/*
-CC = gcc
-CFLAGS = -Wall -Wextra -g -fsanitize=address
-TARGET = [TARGET]
-SRC = main.c funcs.c
-
-all: $(TARGET)
-
-$(TARGET): $(SRC)
-	$(CC) $(CFLAGS) $(SRC) -o $(TARGET)
-
-clean:
-	rm -f $(TARGET)
-*/

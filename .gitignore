@@ -1,10 +1,10 @@
-*.txt
 *.out
 main
-.clang-format
 .vscode
 build/
 release/
 *.exe
 *.gz
 shone
+main
+*.o

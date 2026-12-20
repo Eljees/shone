@@ -1,16 +1,13 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -g -fsanitize=address
-RELEASE_FLAGS = -O3 -DNDEBUG -Wall -Wextra
-TARGET = shone
-SRC = main.c funcs.c
+CC      = gcc
+CFLAGS  = -Wall -Wextra -O2 -Iinclude
+SRCS    = $(wildcard src/*.c src/builtins/*.c)
+OBJS    = $(SRCS:.c=.o)
+TARGET  = shone
 
 all: $(TARGET)
 
-$(TARGET): $(SRC)
-	$(CC) $(CFLAGS) $(SRC) -o $(TARGET)
-
-release: $(SRC)
-	$(CC) $(RELEASE_FLAGS) $(SRC) -o $(TARGET)
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
 clean:
-	rm -f $(TARGET)
+	rm -f $(OBJS) $(TARGET)

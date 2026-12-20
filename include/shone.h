@@ -1,0 +1,61 @@
+#ifndef SHONE_H
+#define SHONE_H
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <stdbool.h>
+#include <signal.h>
+#include <sys/ioctl.h>
+
+#define BLACK   "\033[30m"
+#define RED     "\033[31m"
+#define GREEN   "\033[32m"
+#define YELLOW  "\033[33m"
+#define BLUE    "\033[34m"
+#define RESET   "\033[0m"
+
+#define MAX_HISTORY 100
+#define MAX_LINE 1024
+
+typedef struct {
+	char *input;
+	int output_mode; // 0 none, 1 truncate (>), 2 append (>>)
+	char *output;
+} Redirect;
+
+extern volatile sig_atomic_t isOn;
+extern volatile sig_atomic_t child_running;
+
+/* src/input.c */
+void disableRaw(void);
+void enableRaw(void);
+void addHist(const char *cmd);
+void refLine(const char *prompt, const char *buf, int cursor);
+char *readCL(const char *prompt);
+
+/* src/ui.c */
+void printCentered(const char *color, const char *text);
+const char *getOS(void);
+int startup(void);
+
+/* src/exec.c */
+int execute_command(char **args);
+
+/* src/redirect.c */
+int parse_redirection(char **args, Redirect *redir);
+int apply_redirection(const Redirect *redir);
+
+/* src/signals.c */
+int shell_prompt(void);
+void handler(int sig);
+void onSignalReceived(int signum);
+
+/* src/builtins/plsmake.c */
+int builtin_plsmake(char **args);
+
+#endif
