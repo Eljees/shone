@@ -1,0 +1,36 @@
+name: max lines
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check 10,000-line ceil
+        run: |
+          TOTAL_LINES=$(find . \( -name '*.c' -o -name '*.h' \) -exec cat {} + | wc -l)
+          echo "Total C/H lines: $TOTAL_LINES / 10000"
+          if [ "$TOTAL_LINES" -gt 10000 ]; then
+            echo "::error::Codebase exceeded 10k lines ($TOTAL_LINES lines)!"
+            exit 1
+          fi
+
+      - name: Build shone
+        run: |
+          make clean || true
+          make
+
+      - name: Run smoke tests
+        run: |
+          BIN=$(find . -maxdepth 2 -type f -executable \( -name "shone" -o -name "main" \) | head -n 1)
+          echo "Testing binary: $BIN"
+          printf 'echo hello > /tmp/shone_out.txt && cat /tmp/shone_out.txt\nplsmake flagch\nexit\n' | "$BIN"
+          grep -q "hello" /tmp/shone_out.txt
