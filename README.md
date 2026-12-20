@@ -5,7 +5,7 @@ A minimalist, contributor-friendly Unix shell written entirely in C—built with
 
 # Why shone?
 
-shone exists because of a long frustration with CMake and other compilation tools. When I first started out on C/C++, the biggest challenge I faced was learning how to actually work with Makfiles and CMakeLists.txt. This is fine for maybe a large project, but for smaller projects, it was a massive pain.
+shone exists because of a long frustration with CMake and other compilation tools. When I first started out on C/C++, the biggest challenge I faced was learning how to actually work with Makefiles and CMakeLists.txt. This is fine for maybe a large project, but for smaller projects, it was a massive pain.
 
 shone is built to be modular, minimalist and convenient for developers. It is meant to make your workflow easier, efficient and convenient.
 
