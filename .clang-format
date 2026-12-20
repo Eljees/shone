@@ -4,13 +4,8 @@ TabWidth: 8
 UseTab: Always
 ColumnLimit: 0
 SortIncludes: Never
-
-
-# Classic C pointer alignment and tight casts
 PointerAlignment: Right
 SpaceAfterCStyleCast: false
-
-# Clean, structured blocks
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AlignEscapedNewlines: Left
