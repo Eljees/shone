@@ -51,6 +51,15 @@ plsmake main.c funcs.c as shone with release && make
 
 All other commands are handled directly by the underlying Unix system.
 
+# Checks
+
+<div align="center">
+	
+[![shone CI](https://github.com/Navigator000/shone/actions/workflows/ci.yml/badge.svg)](https://github.com/Navigator000/shone/actions/workflows/ci.yml)
+
+</div>
+
+
 # Contributing
 
 shone is intentionally kept modular and readable so anyone can jump in and add features. Check out the Issues tab for good first issues and help wanted tasks!
