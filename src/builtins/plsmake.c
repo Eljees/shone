@@ -23,7 +23,6 @@ int makeFiles(char *files[], int file_count, char *flags, char *output) {
 	return 0;
 }
 
-
 int builtin_plsmake(char **args) {
 	if (args[1] != NULL && strcmp(args[1], "flagch") == 0) {
 		printf("predefined flags:\n");
