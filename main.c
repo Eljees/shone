@@ -9,6 +9,115 @@ attribution. For more details, see LICENSE.md or LICENSE
 */
 
 #include "funcs.h"
+#include <fcntl.h>
+
+typedef struct {
+	char *input;
+	int output_mode; // 0 none, 1 truncate (>), 2 append (>>)
+	char *output;
+} Redirect;
+
+// Parse redirection tokens from args and remove them (and their targets) from argv.
+static int parse_redirection(char **args, Redirect *redir) {
+	redir->input = NULL;
+	redir->output_mode = 0;
+	redir->output = NULL;
+
+	for (int i = 0; args[i] != NULL; i++) {
+		int kind = 0; // 1 input, 2 output, 3 append
+		char *path = NULL;
+		int consumed = 0;
+
+		if (strcmp(args[i], "<") == 0) {
+			kind = 1;
+			path = args[i + 1];
+			consumed = 2;
+		}
+		else if (strcmp(args[i], ">") == 0) {
+			kind = 2;
+			path = args[i + 1];
+			consumed = 2;
+		}
+		else if (strcmp(args[i], ">>") == 0) {
+			kind = 3;
+			path = args[i + 1];
+			consumed = 2;
+		}
+		else if (args[i][0] == '<' && args[i][1] != '\0') {
+			kind = 1;
+			path = &args[i][1];
+			consumed = 1;
+		}
+		else if (args[i][0] == '>' && args[i][1] == '>' && args[i][2] != '\0') {
+			kind = 3;
+			path = &args[i][2];
+			consumed = 1;
+		}
+		else if (args[i][0] == '>' && args[i][1] != '\0' && args[i][1] != '>') {
+			kind = 2;
+			path = &args[i][1];
+			consumed = 1;
+		}
+
+		if (kind == 0)
+			continue;
+
+		if (kind == 1 && redir->input != NULL) {
+			fprintf(stderr, "shone: multiple input redirections are not supported\n");
+			return -1;
+		}
+		if (kind != 1 && redir->output_mode != 0) {
+			fprintf(stderr, "shone: multiple output redirections are not supported\n");
+			return -1;
+		}
+		if (path == NULL || path[0] == '\0') {
+			fprintf(stderr, "shone: syntax error: expected a file after '%s'\n", args[i]);
+			return -1;
+		}
+
+		if (kind == 1)
+			redir->input = path;
+		else {
+			redir->output_mode = kind == 2 ? 1 : 2;
+			redir->output = path;
+		}
+
+		int j = i;
+		while (args[j + consumed] != NULL) {
+			args[j] = args[j + consumed];
+			j++;
+		}
+		args[j] = NULL;
+		i--;
+	}
+	return 0;
+}
+
+static int open_redirect(const char *path, int flags, int target) {
+	int fd = open(path, flags, 0644);
+	if (fd == -1) {
+		perror(path);
+		return -1;
+	}
+	if (dup2(fd, target) == -1) {
+		perror("dup2");
+		close(fd);
+		return -1;
+	}
+	if (fd != target)
+		close(fd);
+	return 0;
+}
+
+static int apply_redirection(const Redirect *redir) {
+	if (redir->input != NULL && open_redirect(redir->input, O_RDONLY, STDIN_FILENO) != 0)
+		return -1;
+	if (redir->output_mode == 1 && open_redirect(redir->output, O_WRONLY | O_CREAT | O_TRUNC, STDOUT_FILENO) != 0)
+		return -1;
+	if (redir->output_mode == 2 && open_redirect(redir->output, O_WRONLY | O_CREAT | O_APPEND, STDOUT_FILENO) != 0)
+		return -1;
+	return 0;
+}
 
 volatile sig_atomic_t child_running = 0;
 
@@ -152,14 +261,19 @@ int execute_command(char **args) {
 		for (int j = 0; args[j] != NULL; j++) {
 			if (strcmp(args[j], "|") == 0) {
 				pipe_pos = j;
-				args[j] = NULL;
 				break;
 			}
 		}
 
 		if (pipe_pos == -1) {
+			Redirect redir;
+			if (parse_redirection(args, &redir) != 0)
+				return 1;
+			if (args[0] == NULL) {
+				fprintf(stderr, "shone: syntax error: missing command\n");
+				return 1;
+			}
 
-			//child_running = 1;  // here
 			pid_t pid = fork();
 
 			if (pid < 0) {
@@ -167,6 +281,8 @@ int execute_command(char **args) {
 				return 1;
 			}
 			else if (pid == 0) {
+				if (apply_redirection(&redir) != 0)
+					_exit(1);
 				execvp(args[0], args);
 				perror(args[0]);
 				_exit(1);
@@ -182,6 +298,14 @@ int execute_command(char **args) {
 		else {
 			char **cmd1 = args;
 			char **cmd2 = &args[pipe_pos + 1];
+			args[pipe_pos] = NULL;
+			Redirect r1, r2;
+			if (cmd1[0] == NULL || cmd2[0] == NULL) {
+				printf(RED "Syntax Error\n" RESET);
+				return 1;
+			}
+			if (parse_redirection(cmd1, &r1) != 0 || parse_redirection(cmd2, &r2) != 0)
+				return 1;
 			if (cmd1[0] == NULL || cmd2[0] == NULL) {
 				printf(RED "Syntax Error\n" RESET);
 				return 1;
@@ -202,6 +326,8 @@ int execute_command(char **args) {
 				dup2(fd[1], STDOUT_FILENO);
 				close(fd[0]);
 				close(fd[1]);
+				if (apply_redirection(&r1) != 0)
+					_exit(1);
 				execvp(cmd1[0], cmd1);
 				perror(cmd1[0]);
 				_exit(1);
@@ -217,6 +343,8 @@ int execute_command(char **args) {
 				dup2(fd[0], STDIN_FILENO);
 				close(fd[0]);
 				close(fd[1]);
+				if (apply_redirection(&r2) != 0)
+					_exit(1);
 				execvp(cmd2[0], cmd2);
 				perror(cmd2[0]);
 				_exit(1);
