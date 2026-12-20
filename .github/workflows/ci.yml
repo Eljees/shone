@@ -1,4 +1,4 @@
-name: max lines
+name: shone CI
 
 on:
   push:
@@ -7,30 +7,52 @@ on:
     branches: [ main ]
 
 jobs:
-  build-and-test:
+  budget-check:
+    name: 10k Line & 100KB Footprint Budget
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check 10,000-line ceil
+      - uses: actions/checkout@v4
+      - name: Enforce 10,000-line ceiling
         run: |
           TOTAL_LINES=$(find . \( -name '*.c' -o -name '*.h' \) -exec cat {} + | wc -l)
           echo "Total C/H lines: $TOTAL_LINES / 10000"
-          if [ "$TOTAL_LINES" -gt 10000 ]; then
-            echo "::error::Codebase exceeded 10k lines ($TOTAL_LINES lines)!"
-            exit 1
-          fi
+          [ "$TOTAL_LINES" -le 10000 ]
+      - name: Enforce <100 KB stripped release binary
+        run: |
+          SRCS=$(find . -maxdepth 3 -name '*.c')
+          gcc -O3 -DNDEBUG -s -Iinclude -o shone_release $SRCS
+          SIZE_KB=$(du -k shone_release | cut -f1)
+          echo "Release binary size: ${SIZE_KB} KB / 100 KB"
+          [ "$SIZE_KB" -le 100 ]
 
-      - name: Build shone
+  memory-safety:
+    name: Memory Safety (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & run with AddressSanitizer
+        run: |
+          SRCS=$(find . -maxdepth 3 -name '*.c')
+          gcc -Wall -Wextra -g -fsanitize=address,undefined -Iinclude -o shone_asan $SRCS
+          mkdir -p /tmp/shone_asan
+          cd /tmp/shone_asan
+          printf 'echo hello > out.txt\ncat out.txt | wc -l\nplsmake flagch\nexit\n' | "$GITHUB_WORKSPACE/shone_asan"
+
+  build-and-smoke:
+    name: Makefile Build & Smoke Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile via Makefile
         run: |
           make clean || true
           make
-
-      - name: Run smoke tests
+      - name: Test plsmake, redirection, and chaining
         run: |
           BIN=$(find . -maxdepth 2 -type f -executable \( -name "shone" -o -name "main" \) | head -n 1)
-          echo "Testing binary: $BIN"
-          printf 'echo hello > /tmp/shone_out.txt && cat /tmp/shone_out.txt\nplsmake flagch\nexit\n' | "$BIN"
-          grep -q "hello" /tmp/shone_out.txt
+          mkdir -p /tmp/shone_smoke
+          cd /tmp/shone_smoke
+          printf 'echo hello > out.txt && cat out.txt\nplsmake main.c as testbin with release\nexit\n' | "$GITHUB_WORKSPACE/$BIN"
+          grep -q "hello" out.txt
+          test -f Makefile
+
