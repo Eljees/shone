@@ -1,29 +1,61 @@
 # shone
 
-A free, open source, minimalist shell with piping and built in commands (alongside customized ones!) with arrow navigation.
+A minimalist, contributor-friendly Unix shell written entirely in C—built with zero-boilerplate Makefile generation (plsmake) so you don't have to wrestle with CMake just to compile a few C files.
+(Built on Arch Linux. Not yet tested on Windows.)
 
-Built ENTIRELY in C on Arch Linux. Not yet tested for Windows. 
+# Why shone?
 
-An output:
-<img width="1065" height="331" alt="image" src="https://github.com/user-attachments/assets/05267a98-1686-42b6-8ec7-3c467ab1e839" />
+shone exists because of a long frustration with CMake and other compilation tools. When I first started out on C/C++, the biggest challenge I faced was learning how to actually work with Makfiles and CMakeLists.txt. This is fine for maybe a large project, but for smaller projects, it was a massive pain.
 
-## Available features:
+shone is built to be modular, minimalist and convenient for developers. It is meant to make your workflow easier, efficient and convenient.
 
-**sayhi**: Prints out "hii"
+# Quick Start
 
-**cd [dir]**: Changes directories
+```bash
+git clone https://github.com/Navigator000/shone.git
+cd shone
+make
+./shone
+```
 
-**plsmake [file1] [file2] ... [fileN] with [predef_flag] as [nameOfBin]**: Creates a small quick Makefile in about 15 seconds. Provided you do not add the extra keywords, plsmake is file. with and as have default text.
+# Features
 
-You can also use: **plsmake [file1] [file2] ... [fileN] as [nameofBin] with [predef_flag]** if you like this order
+## Built-in Commands
 
-Tip: run **plsmake [file1] [file2] ... [fileN] as [nameofBin] with [predef_flag]** && **make** so that you get an instant binary done for you
+• **plsmake** [file1.c] ... [fileN.c] as <bin> with <flag> (or with <flag> as <bin>): Generates a clean Makefile with predefined compiler flags (safe, fast, fastdebug, release). Defaults to main with safe flags if omitted.
+	 
+   - Run plsmake flagch to inspect all predefined compiler flags.
+	 
+   - Pro tip: Chain it with make to compile immediately:
 
-**exit**: exits the program
+```bash
+plsmake main.c funcs.c as shone with release && make
+```
+• **cd [dir]**: Changes the current working directory (defaults to $HOME).
 
-All other commands are completely managed by the Unix system it is built on. (Here, Arch).
+• **sayhi**: Prints "hii".
 
+• **exit**: Exits the shell cleanly.
 
+## Shell Capabilities
 
+• **Piping** (|): Pipe output between commands (e.g., cat main.c | grep include).
 
+• **File Redirection** (<, >, >>): Input, overwrite, and append redirection—including attached forms (>out.txt) and combined pipelines.
 
+• **Command Chaining** (&&): Run sequential commands conditionally.
+
+• **Signal Handling** (Ctrl+C): Cleanly interrupts running child processes without killing the shell prompt.
+
+• **Arrow Navigation**: Command-line navigation support.
+
+All other commands are handled directly by the underlying Unix system.
+
+# Contributing
+
+shone is intentionally kept modular and readable so anyone can jump in and add features. Check out the Issues tab for good first issues and help wanted tasks!
+
+Contributors
+
+• @maxlongartist — File redirection (<, >, >>)
+• @nafia1337 — SIGINT (Ctrl+C) signal handling
