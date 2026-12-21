@@ -64,8 +64,8 @@ All other commands are handled directly by the underlying Unix system.
 
 shone is intentionally kept modular and readable so anyone can jump in and add features. Check out the Issues tab for good first issues and help wanted tasks!
 
-Contributors
+## Contributors
 
-• @maxlongartist — File redirection (<, >, >>)
-
-• @nafia1337 — SIGINT (Ctrl+C) signal handling
+- @maxlongartist — File redirection (<, >, >>)
+- @nafia1337 — SIGINT (Ctrl+C) signal handling
+- MonkeFaceMode — Multi-instance history
