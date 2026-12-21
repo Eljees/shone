@@ -34,9 +34,16 @@ extern volatile sig_atomic_t child_running;
 /* src/input.c */
 void disableRaw(void);
 void enableRaw(void);
-void addHist(const char *cmd);
 void refLine(const char *prompt, const char *buf, int cursor);
 char *readCL(const char *prompt);
+
+/* src/history.c */
+void addHist(const char *cmd);
+void loadHistory(void);
+void saveHistory(void);
+int historyCount(void);
+const char *historyGet(int index);
+int builtin_history(char **args);
 
 /* src/ui.c */
 void printCentered(const char *color, const char *text);

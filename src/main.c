@@ -22,6 +22,8 @@ int main(void) {
 		return 1;
 	}
 	else {
+		loadHistory();
+		atexit(saveHistory);
 		while (isOn) {
 			char cwd[1024];
 			getcwd(cwd, sizeof(cwd));

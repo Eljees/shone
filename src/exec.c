@@ -23,6 +23,9 @@ int execute_command(char **args) {
 	else if (strcmp(args[0], "plsmake") == 0) {
 		return builtin_plsmake(args);
 	}
+	else if (strcmp(args[0], "history") == 0) {
+		return builtin_history(args);
+	}
 	else if (strcmp(args[0], "exit") == 0) {
 		raise(SIGTERM);
 		return 0;

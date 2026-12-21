@@ -1,8 +1,6 @@
 #include "shone.h"
 #include <termios.h>
 
-static char *history[MAX_HISTORY];
-static int history_count = 0;
 static struct termios orig_termios;
 
 void disableRaw(void) {
@@ -17,22 +15,6 @@ void enableRaw(void) {
 	tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
 }
 
-void addHist(const char *cmd) {
-	if (strlen(cmd) == 0)
-		return;
-	if (history_count > 0 && strcmp(history[history_count - 1], cmd) == 0)
-		return;
-
-	if (history_count < MAX_HISTORY) {
-		history[history_count++] = strdup(cmd);
-	}
-	else {
-		free(history[0]);
-		memmove(history, history + 1, sizeof(char *) * (MAX_HISTORY - 1));
-		history[MAX_HISTORY - 1] = strdup(cmd);
-	}
-}
-
 void refLine(const char *prompt, const char *buf, int cursor) {
 	printf("\r\033[K%s%s", prompt, buf);
 	int back = strlen(buf) - cursor;
@@ -45,7 +27,8 @@ char *readCL(const char *prompt) {
 	enableRaw();
 	char *buf = calloc(MAX_LINE, sizeof(char));
 	int len = 0, cursor = 0;
-	int hist_idx = history_count;
+	int hist_count = historyCount();
+	int hist_idx = hist_count;
 
 	printf("%s", prompt);
 	fflush(stdout);
@@ -77,17 +60,17 @@ char *readCL(const char *prompt) {
 			if (seq[0] == '[') {
 				if (seq[1] == 'A' && hist_idx > 0) {
 					hist_idx--;
-					strcpy(buf, history[hist_idx]);
+					strcpy(buf, historyGet(hist_idx));
 					len = cursor = strlen(buf);
 					refLine(prompt, buf, cursor);
 				}
 				else if (seq[1] == 'B') {
-					if (hist_idx < history_count - 1) {
+					if (hist_idx < hist_count - 1) {
 						hist_idx++;
-						strcpy(buf, history[hist_idx]);
+						strcpy(buf, historyGet(hist_idx));
 					}
 					else {
-						hist_idx = history_count;
+						hist_idx = hist_count;
 						buf[0] = '\0';
 					}
 					len = cursor = strlen(buf);
