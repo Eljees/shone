@@ -36,53 +36,12 @@ int main(void) {
 				printf(RED "Error\n" RESET);
 				return -1;
 			}
-
-			char *args[MAX_LINE / 2 + 1];
-			int i = 0;
-			str[strcspn(str, "\n")] = '\0';
-			char *token = strtok(str, " \t\"");
-
-			while (token != NULL && i < MAX_LINE / 2) {
-				args[i] = token;
-				i++;
-				token = strtok(NULL, " \t\"");
-			}
-
-			args[i] = NULL;
-
-			if (args[0] == NULL) {
+			if (str[0] == '\0') {
 				free(str);
-				continue;
-			}
-			char **current_cmd = args;
-			bool syntax_error = false;
-
-			for (int j = 0; args[j] != NULL; j++) {
-				if (strcmp(args[j], "&&") == 0) {
-					if (current_cmd == &args[j] || args[j + 1] == NULL) {
-						printf(RED "Syntax Error near '&&'\n" RESET);
-						syntax_error = true;
-						break;
-					}
-					args[j] = NULL;
-					child_running = 1;
-					int status = execute_command(current_cmd);
-
-					child_running = 0;
-					if (status != 0) {
-						current_cmd = NULL; // Stop chain if command failed
-						break;
-					}
-					current_cmd = &args[j + 1];
-				}
+				break;
 			}
 
-			if (!syntax_error && current_cmd != NULL) {
-				child_running = 1;
-				execute_command(current_cmd);
-				child_running = 0;
-			}
-
+			execute_multiline(str);
 			free(str);
 		}
 		return 0;

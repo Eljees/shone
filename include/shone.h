@@ -53,6 +53,9 @@ int startup(void);
 /* src/exec.c */
 int execute_command(char **args);
 
+/* src/multiline.c */
+int execute_multiline(const char *input);
+
 /* src/redirect.c */
 int parse_redirection(char **args, Redirect *redir);
 int apply_redirection(const Redirect *redir);

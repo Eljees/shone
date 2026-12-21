@@ -1,10 +1,36 @@
 #include "shone.h"
+#include <poll.h>
 #include <termios.h>
 
 static struct termios orig_termios;
 
+static bool appendText(char **buf, size_t *len, size_t *cap, const char *text, size_t n) {
+	if (*len + n + 1 > *cap) {
+		size_t new_cap = *cap ? *cap * 2 : 256;
+		while (new_cap < *len + n + 1)
+			new_cap *= 2;
+		char *grown = realloc(*buf, new_cap);
+		if (grown == NULL)
+			return false;
+		*buf = grown;
+		*cap = new_cap;
+	}
+	memcpy(*buf + *len, text, n);
+	*len += n;
+	(*buf)[*len] = '\0';
+	return true;
+}
+
+static bool inputPending(void) {
+	struct pollfd pfd;
+	pfd.fd = STDIN_FILENO;
+	pfd.events = POLLIN;
+	pfd.revents = 0;
+	return poll(&pfd, 1, 0) > 0 && (pfd.revents & POLLIN);
+}
+
 void disableRaw(void) {
-	tcsetattr(STDIN_FILENO, TCSAFLUSH, &orig_termios);
+	tcsetattr(STDIN_FILENO, TCSANOW, &orig_termios);
 }
 
 void enableRaw(void) {
@@ -12,7 +38,7 @@ void enableRaw(void) {
 	atexit(disableRaw);
 	struct termios raw = orig_termios;
 	raw.c_lflag &= ~(ECHO | ICANON);
-	tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
+	tcsetattr(STDIN_FILENO, TCSANOW, &raw);
 }
 
 void refLine(const char *prompt, const char *buf, int cursor) {
@@ -26,6 +52,14 @@ void refLine(const char *prompt, const char *buf, int cursor) {
 char *readCL(const char *prompt) {
 	enableRaw();
 	char *buf = calloc(MAX_LINE, sizeof(char));
+	if (buf == NULL) {
+		disableRaw();
+		return NULL;
+	}
+
+	char *result = NULL;
+	size_t result_len = 0, result_cap = 0;
+	bool failed = false;
 	int len = 0, cursor = 0;
 	int hist_count = historyCount();
 	int hist_idx = hist_count;
@@ -35,12 +69,32 @@ char *readCL(const char *prompt) {
 
 	while (true) {
 		char c;
-		if (read(STDIN_FILENO, &c, 1) <= 0)
+		if (read(STDIN_FILENO, &c, 1) <= 0) {
+			if (len > 0) {
+				if (!appendText(&result, &result_len, &result_cap, buf, (size_t)len) ||
+				    !appendText(&result, &result_len, &result_cap, "\n", 1))
+					failed = true;
+				else
+					addHist(buf);
+			}
 			break;
+		}
 
 		if (c == '\n' || c == '\r') {
 			printf("\n");
-			break;
+			if (!appendText(&result, &result_len, &result_cap, buf, (size_t)len) ||
+			    !appendText(&result, &result_len, &result_cap, "\n", 1)) {
+				failed = true;
+				break;
+			}
+			addHist(buf);
+			if (!inputPending())
+				break;
+			len = cursor = 0;
+			buf[0] = '\0';
+			hist_count = historyCount();
+			hist_idx = hist_count;
+			continue;
 		}
 		else if (c == 127 || c == '\b') {
 			if (cursor > 0) {
@@ -95,6 +149,12 @@ char *readCL(const char *prompt) {
 	}
 
 	disableRaw();
-	addHist(buf);
-	return buf;
+	free(buf);
+	if (failed) {
+		free(result);
+		return NULL;
+	}
+	if (result == NULL)
+		result = calloc(1, sizeof(char));
+	return result;
 }
